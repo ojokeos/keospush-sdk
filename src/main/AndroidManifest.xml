@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    >
+
+    <!-- Internet permission for network requests -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- For wake locks to keep CPU running -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- For vibration with notifications -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- For Android 13+ notification permissions -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- For Firebase Cloud Messaging -->
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+
+    <application>
+        <!-- Notification channels (for Android 8.0+) -->
+        <meta-data
+            android:name="co.keos.sdk.push.default_notification_channel_id"
+            android:value="@string/default_notification_channel_id" />
+
+        <!-- Firebase Messaging Service -->
+        <service
+            android:name="co.keos.sdk.push.service.KeosPushMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Notification Handler Activity -->
+        <activity
+            android:name="co.keos.sdk.push.NotificationHandlerActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.yourdomain.com" android:pathPrefix="/deeplink_path" />
+                <data android:scheme="yourapp" android:host="notifications" /> </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="co.keos.sdk.push.NotificationDismissReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="co.keos.sdk.push.keospush_sdk.NOTIFICATION_DISMISSED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
