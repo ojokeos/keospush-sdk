@@ -48,7 +48,7 @@ object UrlUtils {
         try {
             val extension = MimeTypeMap.getFileExtensionFromUrl(urlString)
             if (!extension.isNullOrBlank()) {
-                mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.toLowerCase())
+                mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase())
             }
             Log.d(TAG, "Determined MIME type: $mimeType for URL: $urlString (extension: $extension)")
         } catch (e: Exception) {
@@ -58,7 +58,7 @@ object UrlUtils {
 
         // Fallback for common image types if mimeType is still null and we have a filename extension
         if (mimeType.isNullOrBlank() && !fileName.isNullOrBlank()) {
-            val fileExtension = fileName.substringAfterLast('.', "").toLowerCase()
+            val fileExtension = fileName.substringAfterLast('.', "").lowercase()
             when (fileExtension) {
                 "jpg", "jpeg" -> mimeType = "image/jpeg"
                 "png" -> mimeType = "image/png"

@@ -16,7 +16,8 @@ class KeosPushMessagingService : FirebaseMessagingService() {
 
         try {
             val keosPush = KeosPush.getInstance()
-            keosPush.registerFCMToken()
+//            TODO: register new token when there is one
+//            keosPush.registerFCMToken()
             keosPush.eventManager.dispatchEvent(NotificationEvent.TokenRefresh(token))
         } catch (e: IllegalStateException) {
             Log.e("KeosPush", "KeosPush not initialized", e)

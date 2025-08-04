@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
 import co.keos.sdk.push.api.KeosPushApi
+import co.keos.sdk.push.api.model.DeviceRegistrationResponse
+import co.keos.sdk.push.api.model.UserAuthResponse
 import co.keos.sdk.push.config.Config // Ensure this import is correct
 import co.keos.sdk.push.events.EventManager
 import co.keos.sdk.push.events.NotificationEventListener
@@ -12,6 +14,7 @@ import co.keos.sdk.push.manager.SubscriptionManager
 import co.keos.sdk.push.model.NtfyMessage
 import co.keos.sdk.push.service.NotificationService
 import co.keos.sdk.push.storage.NotificationDataStore
+import co.keos.sdk.push.utils.LocalStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -29,6 +32,7 @@ class KeosPush private constructor(
 
     private val subscriptionManager = SubscriptionManager(config, eventManager)
     private val tokenManager by lazy { TokenManager(context, config) }
+    private  val localStorage: LocalStorage =  LocalStorage(context)
 
     private val notificationService: NotificationService
     val notificationManager: SdkNotificationManager // SDK's NotificationManager
@@ -73,7 +77,6 @@ class KeosPush private constructor(
 
         getInstance().eventManager.addEventListener { event ->
             Log.d("KeosPush", "Captured event: ${event::class.simpleName}")
-
             GlobalScope.launch {
                 try {
                     processor.processEvent(event)
@@ -89,10 +92,21 @@ class KeosPush private constructor(
     fun removeEventListener(listener: NotificationEventListener) = eventManager.removeEventListener(listener)
     suspend fun subscribeToTopic(topic: String) = subscriptionManager.subscribeToTopic(topic)
 
-    fun subscribe() = tokenManager.registerToken()
-    fun unsubscribe() = tokenManager.deRegisterToken()
-    fun registerFCMToken() = tokenManager.registerToken()
-    fun deRegisterFCMToken() = tokenManager.deRegisterToken()
+    fun registerForPushNotifications() {
+        tokenManager.authenticateUser()
+        Log.d("KeospusAllDevice", gson.toJson(tokenManager.allRegisteredDevices()))
+    }
+    fun allRegisteredDevices() =  tokenManager.allRegisteredDevices()
+    fun registerDevice() =tokenManager.authenticateUser()
+    fun deRegisterDevice() {
+        val deviceData = localStorage.getItem("device_credential")
+        val device: DeviceRegistrationResponse? = deviceData?.let {
+            gson.fromJson(it, DeviceRegistrationResponse::class.java)
+        }
+        tokenManager.deRegisterDevice(device?.id ?: "")
+    }
+    fun subscribe(topic:String) {}
+    fun unSubscribe(topic: String){}
 
     /**
      * Fetches all messages (notifications) associated with a given external user ID.

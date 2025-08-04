@@ -4,8 +4,8 @@ import co.keos.sdk.push.R
 
 data class Config(
     val serverUrl: String,
-    val clientUserId: String,
-    val userExternalId: String? = "",
+    val username: String? = "",
+    val userExternalId: String,
     val apiKey: String? = null,
     val defaultTopic: String? = null,
     // --- NEW: Notification branding fields ---
