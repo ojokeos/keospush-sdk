@@ -1,0 +1,6 @@
+<!-- res/values/themes.xml in SDK -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="KeosTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your SDK theme if needed -->
+    </style>
+</resources>

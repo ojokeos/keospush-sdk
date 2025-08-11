@@ -1,6 +1,7 @@
 package co.keos.sdk.push
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import com.google.gson.Gson
 import co.keos.sdk.push.api.KeosPushApi
@@ -14,6 +15,7 @@ import co.keos.sdk.push.manager.SubscriptionManager
 import co.keos.sdk.push.model.NtfyMessage
 import co.keos.sdk.push.service.NotificationService
 import co.keos.sdk.push.storage.NotificationDataStore
+import co.keos.sdk.push.ui.LiveChatWidget
 import co.keos.sdk.push.utils.LocalStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -86,6 +88,14 @@ class KeosPush private constructor(
             }
         }
     }
+
+    fun openChat(chatUrl: String? = null) {
+        val intent = Intent(context, LiveChatWidget::class.java)
+        intent.putExtra("CHAT_URL", chatUrl?:"${config.serverUrl}/livechat")
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
 
     // Public API methods
     fun addEventListener(listener: NotificationEventListener) = eventManager.addEventListener(listener)

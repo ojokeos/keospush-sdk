@@ -47,6 +47,10 @@
                 <data android:scheme="https" android:host="www.yourdomain.com" android:pathPrefix="/deeplink_path" />
                 <data android:scheme="yourapp" android:host="notifications" /> </intent-filter>
         </activity>
+        <activity
+            android:name="co.keos.sdk.push.ui.LiveChatWidget"
+            android:theme="@style/KeosTheme"
+            android:exported="false" />
 
         <receiver
             android:name="co.keos.sdk.push.NotificationDismissReceiver"

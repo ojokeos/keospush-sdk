@@ -24,6 +24,7 @@ import co.keos.sdk.push.KeosPush
 import co.keos.sdk.push.NotificationDismissReceiver
 import co.keos.sdk.push.storage.NotificationDataStore.StoredNotificationData
 import co.keos.sdk.push.config.Config
+import co.keos.sdk.push.ui.LiveChatWidget
 
 class NotificationService(
     private val context: Context,
@@ -65,6 +66,26 @@ class NotificationService(
             IMPORTANT_CHANNEL_ID,
             importantChannelName, // Use dynamic name here
             NotificationManager.IMPORTANCE_HIGH
+        )
+    }
+
+    /**
+     * Helper: create PendingIntent that opens the SDK's LiveChatWidget activity.
+     * Uses chatUrl if provided, otherwise falls back to config.serverUrl + "/livechat"
+     */
+    private fun createChatPendingIntent(notificationId: Int, chatUrl: String? = null): PendingIntent {
+        val resolvedUrl = chatUrl ?: (config.serverUrl.trimEnd('/') + "/livechat")
+        val chatIntent = Intent(context, LiveChatWidget::class.java).apply {
+            putExtra("CHAT_URL", resolvedUrl)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        // make a unique request code to avoid collisions with other pending intents
+        val requestCode = notificationId * 1000 + 999
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            chatIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
@@ -129,6 +150,12 @@ class NotificationService(
             PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
         )
         builder.setDeleteIntent(deletePendingIntent)
+
+        // --- ADD: Open Live Chat action button for all simple notifications ---
+        val chatUrlFromPayload = originalRemoteMessage?.data?.get("chat_url")
+        val chatPendingIntent = createChatPendingIntent(notificationId, chatUrlFromPayload)
+        builder.addAction(NotificationCompat.Action(0, "Open Chat", chatPendingIntent))
+        Log.d(TAG, "Added 'Open Chat' action to simple notification ID: $notificationId (chatUrl: $chatUrlFromPayload)")
 
         NotificationManagerCompat.from(context).notify(notificationId, builder.build())
 
@@ -235,6 +262,7 @@ class NotificationService(
             }
         }
 
+        // Add custom actions (if any) from message
         message.actions?.let { actions ->
             Log.d(TAG, "Adding ${actions.size} custom actions.")
             actions.forEachIndexed { index, action ->
@@ -242,6 +270,7 @@ class NotificationService(
             }
         } ?: Log.d(TAG, "No custom actions provided in NtfyMessage.")
 
+        // Add call/email actions if present
         message.call?.let { callNumber ->
             if (callNumber.isNotBlank()) {
                 Log.d(TAG, "Adding 'Call' action for: $callNumber")
@@ -269,6 +298,12 @@ class NotificationService(
                 builder.addAction(NotificationCompat.Action(0, "Email", emailPendingIntent))
             }
         }
+
+        // --- ADD: Always append "Open Chat" action for Ntfy notifications ---
+        val chatUrlFromMessageOrPayload = message.click ?: originalRemoteMessage.data["chat_url"]
+        val chatPendingIntent = createChatPendingIntent(notificationId, chatUrlFromMessageOrPayload)
+        builder.addAction(NotificationCompat.Action(0, "Open Chat", chatPendingIntent))
+        Log.d(TAG, "Added 'Open Chat' action to Ntfy notification ID: $notificationId (chatUrl: $chatUrlFromMessageOrPayload)")
 
         NotificationManagerCompat.from(context).notify(notificationId, builder.build())
         Log.d(TAG, "Notified initial Ntfy notification with ID: $notificationId. Actions should be visible.")
